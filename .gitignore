@@ -2,8 +2,19 @@
 .DS_Store
 ._*
 
-# Claude Code per-project settings (auto-generated)
-.claude/
+# Claude Code per-project settings (auto-generated) are ignored by default,
+# EXCEPT the committed bundle that cloud & mobile (claude.ai/code) sessions
+# auto-load: .claude/skills, .claude/commands, the SessionStart hook, settings.
+.claude/*
+!.claude/skills/
+!.claude/commands/
+!.claude/hooks/
+!.claude/settings.json
+!.claude/README.md
+# never commit machine-local overrides or state
+.claude/settings.local.json
+.claude/state/
+.claude/bughunter/
 
 # Editor backups
 *~
