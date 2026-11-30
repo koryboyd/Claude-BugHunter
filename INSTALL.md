@@ -25,6 +25,28 @@ Step-by-step setup for the Claude-BugHunter skill bundle.
 
 All three modes are first-class supported. The skills + CLI work identically across them — you pick based on what you have installed and how you like to work.
 
+## Claude Code on the web & mobile (claude.ai/code)
+
+The installers above target a local machine. **Cloud sessions — including the
+mobile app — never read `~/.claude/`**, so those installers do nothing there.
+Instead, cloud and mobile sessions auto-load whatever a repo commits under
+`.claude/`, which this repo now ships:
+
+- `.claude/skills/` — all 85 skills (mirrored from `skills/`)
+- `.claude/commands/` — all 16 slash commands (mirrored from `commands/`)
+- `.claude/hooks/session-start.sh` — puts the `cbh` CLI on PATH at session start
+
+**To use the bundle on web/mobile:** start a Claude Code session on a clone of
+this repo (or a fork). The skills load automatically — describe what you're
+testing in plain English, no invocation by name. No plugin install, no account
+config. (Skills enabled via *claude.ai → Settings → Skills* are **not** reliably
+loaded into cloud sessions today, which is why the bundle ships committed under
+`.claude/` instead.)
+
+The `.claude/` tree is generated from `skills/`/`commands/` by
+`python3 scripts/sync_claude_dir.py`; CI (`--check`) fails on drift, so the two
+layouts stay identical.
+
 ## Step 1 — Clone this repo
 
 ```bash

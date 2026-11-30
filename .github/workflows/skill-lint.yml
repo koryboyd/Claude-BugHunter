@@ -9,11 +9,14 @@ on:
   pull_request:
     paths:
       - "skills/**"
+      - "commands/**"
+      - ".claude/**"
       - "engine/**"
       - "docs/disclosed-reports/**"
       - "cbh/data/skill_index.json"
       - "scripts/gen_skill_index.py"
       - "scripts/gen_skill_catalog.py"
+      - "scripts/sync_claude_dir.py"
       - "docs/skills.md"
       - "scripts/lint_skills.py"
       - "scripts/.identifier-denylist.sha256"
@@ -22,11 +25,14 @@ on:
     branches: [main]
     paths:
       - "skills/**"
+      - "commands/**"
+      - ".claude/**"
       - "engine/**"
       - "docs/disclosed-reports/**"
       - "cbh/data/skill_index.json"
       - "scripts/gen_skill_index.py"
       - "scripts/gen_skill_catalog.py"
+      - "scripts/sync_claude_dir.py"
       - "docs/skills.md"
       - "scripts/lint_skills.py"
   workflow_dispatch:
@@ -60,6 +66,11 @@ jobs:
 
       - name: Check the generated skill catalog (docs/skills.md)
         run: python3 scripts/gen_skill_catalog.py --check
+
+      # The committed .claude/ tree is what cloud & mobile sessions auto-load.
+      # Fail if it has drifted from the source skills/ and commands/.
+      - name: Check the .claude/ mirror (cloud/mobile auto-load)
+        run: python3 scripts/sync_claude_dir.py --check
 
       - name: Summary
         if: always()
