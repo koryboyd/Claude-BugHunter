@@ -1,0 +1,10 @@
+*.db
+*.db-wal
+*.db-shm
+*.pt
+snapshots/
+status.json
+/config.yaml
+__pycache__/
+*.egg-info/
+.venv/

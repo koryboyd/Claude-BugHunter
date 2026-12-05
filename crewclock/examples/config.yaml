@@ -1,0 +1,82 @@
+# crewclock configuration
+# Zone points are normalised (0..1) image coordinates — use: crewclock zone-tool
+schedule:
+  timezone: America/Chicago
+  day_start_hour: 2          # a "day" runs 02:00 -> 02:00 so early shifts stay together
+  grace_minutes: 5
+  starts:                    # scheduled start per weekday, blank = no expectation
+    mon: "04:30"
+    tue: "04:30"
+    wed: "04:30"
+    thu: "04:30"
+    fri: "04:30"
+    sat: ""
+    sun: ""
+
+detector:
+  backend: yolo              # yolo (accurate) | hog (no torch needed, weak)
+  model: yolo26n.pt          # yolo26s.pt is slower and more accurate
+  conf: 0.35
+  imgsz: 640
+  device: ""                 # "" auto, "cpu", "0" for first GPU
+  min_box_height_frac: 0.04  # ignore boxes shorter than 4% of frame height
+
+rules:
+  sample_interval_s: 1.0     # one analysed frame per second per camera
+  start_hold_s: 120          # work zone must stay occupied this long to count as started
+  presence_ratio: 0.7        # fraction of samples in that window that must show people
+  require_activity: true     # ignore people standing still (sitting in the truck, on the phone)
+  activity_px_per_s: 4.0     # movement threshold, normalised to a 200px-tall person
+  activity_ratio: 0.25
+  break_gap_s: 600           # zone empty 10 min -> break
+  end_gap_s: 1800            # zone empty 30 min -> end of work
+  arrival_hold_s: 10
+
+storage:
+  db: crewclock.db
+  snapshot_dir: snapshots
+  snapshots: true            # save an annotated JPEG for each logged transition
+  retention_days: 60
+  log_samples: true
+  status_file: status.json
+
+cameras:
+  - name: yard
+    url: "rtsp://user:pass@192.168.1.20:554/Streaming/Channels/102"   # 102 = sub-stream
+    zones:
+      - name: work_area
+        role: work
+        min_people: 1
+        points:
+          - [0.15, 0.55]
+          - [0.85, 0.52]
+          - [0.95, 0.95]
+          - [0.05, 0.95]
+      - name: parking
+        role: muster
+        points:
+          - [0.02, 0.35]
+          - [0.45, 0.33]
+          - [0.45, 0.50]
+          - [0.02, 0.52]
+
+  - name: shop
+    url: "rtsp://user:pass@192.168.1.21:554/Streaming/Channels/102"
+    rotate: 0
+    scheduled_start: "05:00"      # this crew starts later than the site default
+    zones:
+      - name: bench
+        role: work
+        min_people: 2             # two-man job: one bloke alone is not a start
+        points:
+          - [0.20, 0.50]
+          - [0.95, 0.50]
+          - [0.95, 0.90]
+          - [0.20, 0.90]
+      - name: smoko
+        role: break
+        points:
+          - [0.00, 0.55]
+          - [0.18, 0.55]
+          - [0.18, 0.95]
+          - [0.00, 0.95]

@@ -1,0 +1,17 @@
+[Unit]
+Description=crewclock crew start logger
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=crewclock
+WorkingDirectory=/opt/crewclock
+ExecStart=/opt/crewclock/.venv/bin/crewclock -c /opt/crewclock/config.yaml run
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/crewclock.log
+StandardError=append:/var/log/crewclock.log
+
+[Install]
+WantedBy=multi-user.target
